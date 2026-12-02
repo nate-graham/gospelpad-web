@@ -21,15 +21,18 @@ export function ScriptureReferencePreview({
   reference,
   onClose,
   onInsert,
+  defaultTranslation = 'KJV',
 }: {
   reference: string | null;
   onClose: () => void;
   onInsert?: (payload: string) => void;
+  defaultTranslation?: string;
 }) {
   const [result, setResult] = useState<ScriptureResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [translation, setTranslation] = useState('KJV');
+  const [translation, setTranslation] = useState(defaultTranslation);
+  useEffect(() => setTranslation(defaultTranslation), [defaultTranslation]);
 
   const translationOptions = useMemo(
     () => ['KJV', 'WEB', 'OEB-US', 'NIV', 'ESV', 'NLT'],

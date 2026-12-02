@@ -5055,3 +5055,43 @@ button.note-verse-quick:hover:not(:disabled) {
 .editor-surface .format-bar {
   top: calc(var(--note-sticky-top, 0px) + var(--note-topbar-h, 0px) + 0.5rem);
 }
+
+.note-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.note-translation {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--field-bg);
+}
+
+.note-translation button {
+  min-width: 48px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.note-translation button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.note-translation button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

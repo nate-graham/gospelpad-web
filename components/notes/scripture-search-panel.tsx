@@ -16,17 +16,19 @@ export function ScriptureSearchPanel({
   onInsert,
   onCreateNote,
   compact = false,
+  defaultTranslation = 'KJV',
 }: {
   onInsert?: (payload: string) => void;
   onCreateNote?: (payload: string, result: ScriptureResult) => void | Promise<void>;
   compact?: boolean;
+  defaultTranslation?: string;
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<ScriptureResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [translation, setTranslation] = useState('KJV');
+  const [translation, setTranslation] = useState(defaultTranslation);
 
   const canSearch = useMemo(() => query.trim().length > 0, [query]);
   const translationOptions = useMemo(

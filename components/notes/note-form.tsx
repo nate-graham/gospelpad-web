@@ -330,6 +330,24 @@ export function NoteForm({
     return set;
   }, [form.body]);
   const [quickInserting, setQuickInserting] = useState<string | null>(null);
+  // Translation for quick insert and search: KJV or WEB, remembered on this device.
+  const [verseTranslation, setVerseTranslation] = useState<'KJV' | 'WEB'>('WEB');
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('gospelpad-verse-translation');
+      if (saved === 'KJV' || saved === 'WEB') setVerseTranslation(saved);
+    } catch {
+      // Storage unavailable: keep the default.
+    }
+  }, []);
+  const chooseTranslation = (value: 'KJV' | 'WEB') => {
+    setVerseTranslation(value);
+    try {
+      window.localStorage.setItem('gospelpad-verse-translation', value);
+    } catch {
+      // Not remembered this time.
+    }
+  };
   const [quickError, setQuickError] = useState<string | null>(null);
 
   /** Fetch a mentioned verse and put it on its own line straight after the line that mentions it. */
@@ -337,7 +355,7 @@ export function NoteForm({
     setQuickInserting(reference);
     setQuickError(null);
     try {
-      const result = await fetchScriptureByReference(reference, 'KJV');
+      const result = await fetchScriptureByReference(reference, verseTranslation);
       const payload = formatScriptureTextForInsertion(result);
       setForm((current) => {
         const lines = normaliseNoteText(current.body).split('\n');
@@ -435,6 +453,20 @@ export function NoteForm({
                       {isPrayerRequest ? <span>{form.prayerStatus ?? 'Ongoing'}</span> : null}
                       {isDreamNote ? <span>{form.isLucidDream ? 'Lucid dream' : 'Dream note'}</span> : null}
                     </div>
+                    <div className="note-topbar-actions">
+                    <div aria-label="Translation" className="note-translation" role="group">
+                      {(['WEB', 'KJV'] as const).map((value) => (
+                        <button
+                          aria-pressed={verseTranslation === value}
+                          key={value}
+                          onClick={() => chooseTranslation(value)}
+                          title={value === 'WEB' ? 'World English Bible' : 'King James Version'}
+                          type="button"
+                        >
+                          {value}
+                        </button>
+                      ))}
+                    </div>
                     <button
                       aria-expanded={searchOpen}
                       className={`note-search-toggle${searchOpen ? ' is-open' : ''}`}
@@ -446,6 +478,7 @@ export function NoteForm({
                       </svg>
                       {searchOpen ? 'Close search' : 'Search scripture'}
                     </button>
+                    </div>
                   </div>
 
                   {orderedDetectedReferences.length > 0 ? (
@@ -477,11 +510,11 @@ export function NoteForm({
                                 </span>
                               ) : (
                                 <button
-                                  aria-label={`Insert ${reference} into the note`}
+                                  aria-label={`Insert ${reference} (${verseTranslation}) into the note`}
                                   className="note-verse-quick"
                                   disabled={Boolean(quickInserting)}
                                   onClick={() => void quickInsertVerse(reference)}
-                                  title={`Insert ${reference}`}
+                                  title={`Insert ${reference} (${verseTranslation})`}
                                   type="button"
                                 >
                                   {busy ? (
@@ -504,7 +537,7 @@ export function NoteForm({
 
                   {searchOpen ? (
                     <div className="note-search-drawer">
-                      <ScriptureSearchPanel compact onInsert={insertScripture} />
+                      <ScriptureSearchPanel compact defaultTranslation={verseTranslation} key={verseTranslation} onInsert={insertScripture} />
                     </div>
                   ) : null}
                 </div>
@@ -691,6 +724,7 @@ export function NoteForm({
             {hasEditorRail ? (
             <aside className="note-editor-rail" style={{ gap: '1.5rem', alignContent: 'start' }}>
               <ScriptureReferencePreview
+                defaultTranslation={verseTranslation}
                 onInsert={insertScripture}
                 onClose={() => setActiveReference(null)}
                 reference={activeReference ?? orderedDetectedReferences[0] ?? null}
