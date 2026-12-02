@@ -82,6 +82,34 @@ export function NoteForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeReference, setActiveReference] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const topbarRef = useRef<HTMLDivElement | null>(null);
+  const surfaceRef = useRef<HTMLElement | null>(null);
+
+  // The formatting toolbar sticks just under the verse bar, whatever height that bar is.
+  useEffect(() => {
+    const bar = topbarRef.current;
+    const surface = surfaceRef.current;
+    if (!bar || !surface || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      // On phones the app's own top bar is sticky too: sit just under it.
+      const mobileBar = document.querySelector<HTMLElement>('.gp-mobile-bar');
+      const offset = mobileBar && getComputedStyle(mobileBar).display !== 'none' ? mobileBar.offsetHeight : 0;
+      surface.style.setProperty('--note-sticky-top', `${offset}px`);
+      surface.style.setProperty('--note-topbar-h', `${bar.offsetHeight}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  });
+
+  // Keep the selected verse chip in view inside the scrolling strip.
+  const chipsRef = useRef<HTMLDivElement | null>(null);
 
   const draftKey = getDraftStorageKey(mode, note?.id);
   const handoffMessage = useMemo(() => {
@@ -291,8 +319,19 @@ export function NoteForm({
     }
   };
 
-  // The rail always holds Scripture search; verse previews and audio join it when there are any.
-  const hasEditorRail = true;
+  const selectedChip = activeReference ?? orderedDetectedReferences[0] ?? null;
+  useEffect(() => {
+    const strip = chipsRef.current;
+    if (!strip || !selectedChip) return;
+    const chip = Array.from(strip.querySelectorAll<HTMLElement>('[data-reference]')).find((node) => node.dataset.reference === selectedChip);
+    if (!chip) return;
+    const left = chip.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + chip.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollTo({ left: Math.max(0, left - 24), behavior: 'smooth' });
+    }
+  }, [selectedChip, detectedReferences.length]);
+
+  const hasEditorRail = Boolean(activeReference ?? orderedDetectedReferences[0]) || Boolean(note?.clips?.length);
 
   return (
     <div className="page-section">
@@ -318,6 +357,7 @@ export function NoteForm({
             <div className="note-editor-main">
               <section
                 className="editor-surface"
+                ref={surfaceRef}
                 style={{
                   padding: 0,
                   gap: 0,
@@ -330,68 +370,65 @@ export function NoteForm({
                   boxShadow: 'var(--shadow-card)',
                 }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '1rem',
-                    padding: '1.2rem clamp(1.1rem, 4vw, 2.4rem)',
-                    borderBottom: '1px solid var(--line)',
-                  }}
-                >
-                  <div
-                    className="meta-row"
-                    style={{
-                      gap: '1rem 1.2rem',
-                      fontSize: '0.68rem',
-                      letterSpacing: '0.18em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    <span>
-                      {mode === 'create' ? 'Draft saved:' : editEyebrow ?? 'Draft saved:'}{' '}
-                      {format(new Date(), 'hh:mm a')}
-                    </span>
-                    <span style={{ opacity: 0.72 }}>Personal Reflection</span>
-                    {showSpeakerField && form.speaker?.trim() ? <span>{form.speaker.trim()}</span> : null}
-                    {isPrayerRequest ? <span>{form.prayerStatus ?? 'Ongoing'}</span> : null}
-                    {isDreamNote ? <span>{form.isLucidDream ? 'Lucid dream' : 'Dream note'}</span> : null}
-                  </div>
-                  {orderedDetectedReferences.length > 0 ? (
+                <div className="note-topbar" ref={topbarRef}>
+                  <div className="note-topbar-row">
                     <div
+                      className="meta-row"
                       style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'flex-end',
-                        gap: '0.65rem',
-                        minWidth: 0,
+                        gap: '1rem 1.2rem',
+                        fontSize: '0.68rem',
+                        letterSpacing: '0.18em',
+                        textTransform: 'uppercase',
                       }}
                     >
-                      {orderedDetectedReferences.slice(0, 3).map((reference) => (
-                        <button
-                          key={reference}
-                          onClick={() => setActiveReference(reference)}
-                          type="button"
-                          style={{
-                            border: 0,
-                            borderRadius: '999px',
-                            background: reference === activeReference ? 'var(--accent-soft)' : 'var(--surface-1)',
-                            color: 'var(--accent)',
-                            padding: '0.58rem 0.92rem',
-                            fontSize: '0.74rem',
-                            letterSpacing: '0.16em',
-                            textTransform: 'uppercase',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.55rem',
-                          }}
-                        >
-                          <span>{reference}</span>
-                          <span style={{ opacity: 0.75 }}>×</span>
-                        </button>
-                      ))}
+                      <span>
+                        {mode === 'create' ? 'Draft saved:' : editEyebrow ?? 'Draft saved:'}{' '}
+                        {format(new Date(), 'hh:mm a')}
+                      </span>
+                      <span style={{ opacity: 0.72 }}>Personal Reflection</span>
+                      {showSpeakerField && form.speaker?.trim() ? <span>{form.speaker.trim()}</span> : null}
+                      {isPrayerRequest ? <span>{form.prayerStatus ?? 'Ongoing'}</span> : null}
+                      {isDreamNote ? <span>{form.isLucidDream ? 'Lucid dream' : 'Dream note'}</span> : null}
+                    </div>
+                    <button
+                      aria-expanded={searchOpen}
+                      className={`note-search-toggle${searchOpen ? ' is-open' : ''}`}
+                      onClick={() => setSearchOpen((open) => !open)}
+                      type="button"
+                    >
+                      <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
+                        {searchOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></>}
+                      </svg>
+                      {searchOpen ? 'Close search' : 'Search scripture'}
+                    </button>
+                  </div>
+
+                  {orderedDetectedReferences.length > 0 ? (
+                    <div className="note-verse-strip" aria-label="Verses in this note">
+                      <span className="note-verse-count">
+                        {orderedDetectedReferences.length} {orderedDetectedReferences.length === 1 ? 'verse' : 'verses'}
+                      </span>
+                      <div className="note-verse-chips" ref={chipsRef}>
+                        {detectedReferences.map((reference) => (
+                          <button
+                            aria-pressed={reference === (activeReference ?? orderedDetectedReferences[0])}
+                            className="note-verse-chip"
+                            data-reference={reference}
+                            key={reference}
+                            onClick={() => setActiveReference(reference)}
+                            type="button"
+                          >
+                            <span aria-hidden="true">¶</span>
+                            {reference}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {searchOpen ? (
+                    <div className="note-search-drawer">
+                      <ScriptureSearchPanel compact onInsert={insertScripture} />
                     </div>
                   ) : null}
                 </div>
@@ -577,9 +614,6 @@ export function NoteForm({
 
             {hasEditorRail ? (
             <aside className="note-editor-rail" style={{ gap: '1.5rem', alignContent: 'start' }}>
-              <div className="note-editor-search">
-                <ScriptureSearchPanel compact onInsert={insertScripture} />
-              </div>
               <ScriptureReferencePreview
                 onInsert={insertScripture}
                 onClose={() => setActiveReference(null)}

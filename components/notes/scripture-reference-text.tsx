@@ -141,6 +141,52 @@ export function splitNoteIntoBlocks(text: string): Block[] {
     return { text: verseLines.join('\n'), next: at };
   };
 
+  /**
+   * Poetry inserted before line breaks were removed (Psalms, Proverbs, Isaiah…) spread one verse
+   * over several lines, with blank lines between verses. After "Psalm 23:1-3 [KJV] 1 The LORD…",
+   * carry on through:
+   *   - lines straight after a line that doesn't finish a sentence (a broken poetic line), and
+   *   - a later verse in the reference's range ("2 He maketh…"), even after a blank line or two.
+   * Anything else (the writer's own next line) stays outside the verse.
+   */
+  const continueInlineVerse = (from: number, reference: string, firstText: string) => {
+    const range = verseRange(reference);
+    const extra: string[] = [];
+    let at = from;
+    let previous = firstText;
+    let lastNumber = Number(numberedStart(firstText) ?? range?.from ?? 0);
+    const unfinished = (value: string) => !/[.!?\u201d"\u2019')\]]\s*$/.test(value);
+    const startsNewThing = (value: string) => Boolean(value.match(inlineVersePattern) || value.match(headingVersePattern) || asReference(value) || /^(#{1,3} |[-*\u2022] |\d{1,3}\. |> )/.test(value));
+
+    for (;;) {
+      if (at < lines.length && !isBlank(at)) {
+        const value = lines[at].trim();
+        if (startsNewThing(value)) break;
+        const number = Number(numberedStart(value) ?? NaN);
+        const laterVerse = range && number > lastNumber && number <= range.to;
+        if (laterVerse || unfinished(previous)) {
+          if (laterVerse) lastNumber = number;
+          extra.push(value);
+          previous = value;
+          at += 1;
+          continue;
+        }
+        break;
+      }
+      // Blank line(s): only cross them into the next verse of this passage.
+      if (!range || range.to <= lastNumber) break;
+      let peek = at;
+      while (peek < lines.length && isBlank(peek)) peek += 1;
+      if (peek === at || peek - at > 2 || peek >= lines.length) break;
+      const nextValue = lines[peek].trim();
+      const nextNumber = Number(numberedStart(nextValue) ?? NaN);
+      if (!(nextNumber > lastNumber && nextNumber <= range.to) || startsNewThing(nextValue)) break;
+      at = peek;
+    }
+
+    return { lines: extra, next: at };
+  };
+
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
 
@@ -148,14 +194,16 @@ export function splitNoteIntoBlocks(text: string): Block[] {
     if (inline) {
       const reference = asReference(inline[1]);
       if (reference) {
+        const rest = continueInlineVerse(index + 1, reference, inline[3].trim());
         blocks.push({
           kind: 'verse',
           reference,
           translation: shortTranslation(inline[2]),
-          text: inline[3].trim(),
-          lines: { start: index, end: index + 1, head: 0 },
+          text: [inline[3].trim(), ...rest.lines].join('\n'),
+          lines: { start: index, end: rest.next, head: 0 },
         });
         current = null;
+        index = rest.next - 1;
         continue;
       }
     }

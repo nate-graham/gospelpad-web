@@ -109,6 +109,11 @@ export function formatScriptureForInsertion(result: ScriptureResult) {
   return `${result.reference} (${result.translation})\n${result.text}`.trim();
 }
 
+/**
+ * One line per inserted passage. Poetry (Psalms, Proverbs, Isaiah…) comes back with line breaks
+ * inside and between verses; keeping them would split the verse out of its scripture styling.
+ */
 export function formatScriptureTextForInsertion(result: ScriptureResult) {
-  return `${result.reference} [${result.translation}] ${result.text.trim()}`.trim();
+  const text = result.text.replace(/\s+/g, ' ').trim();
+  return `${result.reference} [${result.translation}] ${text}`.trim();
 }
