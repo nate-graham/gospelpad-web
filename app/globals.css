@@ -4955,17 +4955,31 @@ button.verse-callout-ref:hover {
   mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
 }
 
-.note-verse-chip {
+.note-verse-chip-wrap {
   flex: none;
   scroll-snap-align: start;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: var(--surface-1);
+}
+
+.note-verse-chip-wrap:has(.note-verse-chip[aria-pressed='true']) {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.note-verse-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 6px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--accent-strong);
   font: inherit;
   font-size: 13px;
@@ -4980,9 +4994,52 @@ button.verse-callout-ref:hover {
   color: var(--accent);
 }
 
-.note-verse-chip[aria-pressed='true'] {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
+.note-verse-quick {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+button.note-verse-quick:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.note-verse-quick:disabled:not(.is-done) {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.note-verse-quick.is-done {
+  background: transparent;
+  color: var(--accent);
+  cursor: default;
+}
+
+.note-verse-quick:focus-visible,
+.note-verse-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.note-verse-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: note-spin 0.8s linear infinite;
+}
+
+@keyframes note-spin {
+  to { transform: rotate(360deg); }
 }
 
 .note-search-drawer {

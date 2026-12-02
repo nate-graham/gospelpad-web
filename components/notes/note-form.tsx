@@ -17,6 +17,8 @@ import { ScriptureSearchPanel } from '@/components/notes/scripture-search-panel'
 import { insertTextIntoEditable, readPlainTextFromEditor, ScriptureEditableField } from '@/components/notes/scripture-editable-field';
 import { NoteClipsList } from '@/components/notes/note-clips-list';
 import { findScriptureReferences } from '@/lib/scripture-references';
+import { fetchScriptureByReference, formatScriptureTextForInsertion } from '@/lib/scripture';
+import { normaliseNoteText, splitNoteIntoBlocks } from '@/components/notes/scripture-reference-text';
 import { format } from 'date-fns';
 
 type NoteFormProps = {
@@ -319,6 +321,49 @@ export function NoteForm({
     }
   };
 
+  // References whose verse text is already in the note (as a styled verse).
+  const insertedReferences = useMemo(() => {
+    const set = new Set<string>();
+    splitNoteIntoBlocks(form.body).forEach((block) => {
+      if (block.kind === 'verse') findScriptureReferences(block.reference).forEach((reference) => set.add(reference));
+    });
+    return set;
+  }, [form.body]);
+  const [quickInserting, setQuickInserting] = useState<string | null>(null);
+  const [quickError, setQuickError] = useState<string | null>(null);
+
+  /** Fetch a mentioned verse and put it on its own line straight after the line that mentions it. */
+  const quickInsertVerse = async (reference: string) => {
+    setQuickInserting(reference);
+    setQuickError(null);
+    try {
+      const result = await fetchScriptureByReference(reference, 'KJV');
+      const payload = formatScriptureTextForInsertion(result);
+      setForm((current) => {
+        const lines = normaliseNoteText(current.body).split('\n');
+        const verseLines = new Set<number>();
+        splitNoteIntoBlocks(current.body).forEach((block) => {
+          if (block.kind !== 'verse' || !block.lines) return;
+          for (let line = block.lines.start; line < block.lines.end; line += 1) verseLines.add(line);
+        });
+        let mention = -1;
+        lines.forEach((line, index) => {
+          if (mention === -1 && !verseLines.has(index) && findScriptureReferences(line).includes(reference)) mention = index;
+        });
+        if (mention === -1) {
+          return { ...current, body: current.body.trim() ? `${current.body.trimEnd()}\n${payload}` : payload };
+        }
+        lines.splice(mention + 1, 0, payload);
+        return { ...current, body: lines.join('\n') };
+      });
+      setActiveReference(reference);
+    } catch (insertError) {
+      setQuickError(insertError instanceof Error ? insertError.message : `Couldn’t fetch ${reference}.`);
+    } finally {
+      setQuickInserting(null);
+    }
+  };
+
   const selectedChip = activeReference ?? orderedDetectedReferences[0] ?? null;
   useEffect(() => {
     const strip = chipsRef.current;
@@ -409,22 +454,53 @@ export function NoteForm({
                         {orderedDetectedReferences.length} {orderedDetectedReferences.length === 1 ? 'verse' : 'verses'}
                       </span>
                       <div className="note-verse-chips" ref={chipsRef}>
-                        {detectedReferences.map((reference) => (
-                          <button
-                            aria-pressed={reference === (activeReference ?? orderedDetectedReferences[0])}
-                            className="note-verse-chip"
-                            data-reference={reference}
-                            key={reference}
-                            onClick={() => setActiveReference(reference)}
-                            type="button"
-                          >
-                            <span aria-hidden="true">¶</span>
-                            {reference}
-                          </button>
-                        ))}
+                        {detectedReferences.map((reference) => {
+                          const inserted = insertedReferences.has(reference);
+                          const busy = quickInserting === reference;
+                          return (
+                            <span className="note-verse-chip-wrap" data-reference={reference} key={reference}>
+                              <button
+                                aria-pressed={reference === selectedChip}
+                                className="note-verse-chip"
+                                onClick={() => setActiveReference(reference)}
+                                type="button"
+                              >
+                                <span aria-hidden="true">¶</span>
+                                {reference}
+                              </button>
+                              {inserted ? (
+                                <span className="note-verse-quick is-done" title={`${reference} is in the note`}>
+                                  <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" viewBox="0 0 24 24" width="14">
+                                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                                  </svg>
+                                  <span className="sr-only">{reference} is already in the note</span>
+                                </span>
+                              ) : (
+                                <button
+                                  aria-label={`Insert ${reference} into the note`}
+                                  className="note-verse-quick"
+                                  disabled={Boolean(quickInserting)}
+                                  onClick={() => void quickInsertVerse(reference)}
+                                  title={`Insert ${reference}`}
+                                  type="button"
+                                >
+                                  {busy ? (
+                                    <span className="note-verse-spinner" aria-hidden="true" />
+                                  ) : (
+                                    <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round" strokeWidth="2.2" viewBox="0 0 24 24" width="14">
+                                      <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                  )}
+                                </button>
+                              )}
+                            </span>
+                          );
+                        })}
                       </div>
                     </div>
                   ) : null}
+
+                  {quickError ? <p className="error-state status-message" role="alert" style={{ margin: 0 }}>{quickError}</p> : null}
 
                   {searchOpen ? (
                     <div className="note-search-drawer">
