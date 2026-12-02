@@ -110,10 +110,21 @@ export function formatScriptureForInsertion(result: ScriptureResult) {
 }
 
 /**
- * One line per inserted passage. Poetry (Psalms, Proverbs, Isaiah…) comes back with line breaks
- * inside and between verses; keeping them would split the verse out of its scripture styling.
+ * How a passage goes into a note.
+ * - A one-line passage: "John 3:16 [WEB] For God so loved…" on a single line.
+ * - Poetry and multi-verse passages keep the Bible's own line breaks: the reference on its own
+ *   line ("Psalm 23:1-3 (WEB)") with the lines underneath and no gaps, which notes read back as
+ *   one verse block (the same shape the phone app uses).
+ * Blank lines from the source are dropped so the passage stays in one piece.
  */
 export function formatScriptureTextForInsertion(result: ScriptureResult) {
-  const text = result.text.replace(/\s+/g, ' ').trim();
-  return `${result.reference} [${result.translation}] ${text}`.trim();
+  const lines = result.text
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (lines.length <= 1) {
+    return `${result.reference} [${result.translation}] ${lines[0] ?? ''}`.trim();
+  }
+  return `${result.reference} (${result.translation})\n${lines.join('\n')}`;
 }

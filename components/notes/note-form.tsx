@@ -254,7 +254,8 @@ export function NoteForm({
       selection?.addRange(saved);
     }
 
-    insertTextIntoEditable(editor, form.body.trim() ? `\n${payload}\n` : payload);
+    // A blank line after the passage keeps what follows out of the verse.
+    insertTextIntoEditable(editor, form.body.trim() ? `\n${payload}\n\n` : `${payload}\n\n`);
 
     setForm((current) => ({
       ...current,
@@ -371,7 +372,11 @@ export function NoteForm({
         if (mention === -1) {
           return { ...current, body: current.body.trim() ? `${current.body.trimEnd()}\n${payload}` : payload };
         }
-        lines.splice(mention + 1, 0, payload);
+        const after = lines[mention + 1];
+        const insert = payload.split('\n');
+        // A blank line after the passage keeps the next line out of the verse.
+        if (after !== undefined && after.trim()) insert.push('');
+        lines.splice(mention + 1, 0, ...insert);
         return { ...current, body: lines.join('\n') };
       });
       setActiveReference(reference);
