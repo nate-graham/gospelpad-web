@@ -8,11 +8,11 @@ export default function LandingPage() {
         actions={
           <>
             <Link className="button button-primary" href="/auth/sign-up">
-              Begin writing →
+              Start free →
             </Link>
-            <Link className="button button-secondary" href="/auth/sign-in">
-              Sign in
-            </Link>
+            <a className="button button-secondary" href="#record">
+              See how it works
+            </a>
           </>
         }
       />
