@@ -235,6 +235,8 @@ export const LANDING_STYLES = `
 .lp-line { margin: 0; font-family: var(--font-serif); font-size: 17px; line-height: 1.6; color: var(--ink); }
 .lp-line.is-new { animation: lp-rise 0.5s ease-out; }
 .lp-line.is-waiting { visibility: hidden; }
+.lp-own { transition: opacity 0.5s ease 0.6s; }
+.lp-own.is-waiting { opacity: 0; }
 .lp-verse.is-reserved { max-height: none; margin: 4px 0; transition: opacity 0.5s ease, transform 0.5s ease; transform: translateY(6px); }
 .lp-verse.is-reserved.is-in { transform: none; }
 .lp-line.is-old { color: color-mix(in srgb, var(--muted) 60%, transparent); }
@@ -358,7 +360,6 @@ export const LANDING_STYLES = `
   .gp-landing-title { font-size: 2.45rem; line-height: 1.04; }
   .gp-landing-lede { font-size: 1.05rem; line-height: 1.5; }
   .gp-landing-index { display: none; }
-  .lp-desktop-only { display: none; }
   /* One strong button; "See how it works" becomes a quiet link beneath it. */
   .gp-landing .cta-row { flex-direction: column; align-items: stretch; gap: 0.2rem; }
   .gp-landing .cta-row .button-secondary {
@@ -387,14 +388,32 @@ export const LANDING_STYLES = `
 }
 
 @media (max-width: 640px) {
+  /* A real phone shape: iPhone proportions, tabs at the bottom of the screen. */
   .lp-window {
-    width: min(100%, 340px);
+    width: min(100%, 320px);
     margin: 0 auto;
+    aspect-ratio: 9 / 19.5;
+    display: flex;
+    flex-direction: column;
+    overflow: visible; /* lets the phone grow rather than cut content off */
     border: 9px solid #2b2823;
     border-radius: 46px;
     box-shadow: 0 30px 60px -30px rgba(43, 40, 35, 0.45);
     font-size: 13px;
   }
+  .lp-window > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .lp-window .lp-phone-top { border-radius: 37px 37px 0 0; }
+  .lp-window .lp-phone-nav { margin-top: auto; border-radius: 0 0 37px 37px; }
+  .lp-record, .lp-berea { display: flex; flex-direction: column; }
+  .lp-berea { gap: 14px; }
+  .lp-record-side { gap: 8px; }
+  .lp-record .lp-record-bar { margin-top: auto; }
+  .lp-record .lp-phone-nav { margin-top: 0; }
   .lp-window-bar { display: none; }
   .lp-phone-top {
     display: flex;
@@ -419,7 +438,7 @@ export const LANDING_STYLES = `
   .lp-phone-nav span.is-on { background: var(--accent-soft); color: var(--accent-strong); }
   /* Scenes with their own padding: let the phone bars run edge to edge. */
   .lp-berea > .lp-phone-top { margin: -18px -18px 0; }
-  .lp-berea > .lp-phone-nav { margin: 0 -18px -18px; }
+  .lp-berea > .lp-phone-nav { margin: auto -18px -18px; }
   .lp-note { padding: 16px; gap: 12px; }
   .lp-note-title { font-size: 23px; }
   .lp-line, .lp-body, .lp-verse-text, .lp-a { font-size: 14.5px; }

@@ -146,6 +146,9 @@ export function HeroScene() {
             </span>
             <span className="lp-verse-ref">Philippians 4:7 · WEB</span>
           </div>
+          <p className={`lp-body lp-own${inserted ? '' : ' is-waiting'}`}>
+            My takeaway: pray first. The peace follows.<span className="lp-caret" />
+          </p>
         </div>
         <PhoneNav active="record" />
       </div>
