@@ -180,7 +180,7 @@ export function BereaScene() {
           <span className="lp-q">What does the passage say will guard our hearts?</span>
           <span className="lp-a">The peace of God, which is beyond understanding. It comes after prayer with thanksgiving, not after the worry goes away.<span className="lp-caret" /></span>
         </div>
-        <div className="lp-berea-card is-quiet">
+        <div className="lp-berea-card is-quiet lp-desktop-only">
           <span className="lp-q">Repeated words</span>
           <span className="lp-tags"><span>peace</span><span>prayer</span><span>hearts</span></span>
         </div>

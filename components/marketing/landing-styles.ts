@@ -348,6 +348,28 @@ export const LANDING_STYLES = `
 @keyframes lp-pulse { 0% { transform: scale(1); opacity: 0.45; } 100% { transform: scale(1.6); opacity: 0; } }
 
 @media (max-width: 640px) {
+  /* Phones: get the product scene on screen sooner. */
+  .gp-landing { gap: 3.5rem; padding-top: 1rem; }
+  .gp-landing-hero { gap: 1.75rem; }
+  .gp-landing-copy { gap: 0.95rem; }
+  .gp-landing-title { font-size: 2.45rem; line-height: 1.04; }
+  .gp-landing-lede { font-size: 1.05rem; line-height: 1.5; }
+  .gp-landing-index { display: none; }
+  .lp-desktop-only { display: none; }
+  /* One strong button; "See how it works" becomes a quiet link beneath it. */
+  .gp-landing .cta-row { flex-direction: column; align-items: stretch; gap: 0.2rem; }
+  .gp-landing .cta-row .button-secondary {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 4px;
+  }
+  .gp-landing-small { margin-top: 0; text-align: center; }
+  .gp-landing-hero .gp-landing-small { text-align: left; }
   .gp-landing-tag, .gp-landing-dash { display: none; }
   .gp-landing-bar { flex-wrap: nowrap; }
   .lp-record { grid-template-columns: minmax(0, 1fr); }
