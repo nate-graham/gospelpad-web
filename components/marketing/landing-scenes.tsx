@@ -1,5 +1,6 @@
 'use client';
 
+import type React from 'react';
 import { useEffect, useState } from 'react';
 
 /**
@@ -14,6 +15,61 @@ function Waveform({ bars = 34, live = true }: { bars?: number; live?: boolean })
         <span key={index} style={{ animationDelay: `${(index % 9) * 0.09}s`, height: `${30 + ((index * 37) % 70)}%` }} />
       ))}
     </span>
+  );
+}
+
+
+type Tab = 'notes' | 'record' | 'berea' | 'groups' | 'account';
+
+const TAB_ICONS: Record<Tab, React.ReactNode> = {
+  notes: <path d="M7 4h10a1 1 0 0 1 1 1v14l-6-3-6 3V5a1 1 0 0 1 1-1z" />,
+  record: (
+    <>
+      <rect height="11" rx="3" width="6" x="9" y="3" />
+      <path d="M6 11a6 6 0 0 0 12 0M12 17v4" />
+    </>
+  ),
+  berea: <path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z" />,
+  groups: (
+    <>
+      <circle cx="9" cy="9" r="3" />
+      <circle cx="17" cy="10" r="2.4" />
+      <path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 15c2.4 0 4.5 1.2 5.5 4" />
+    </>
+  ),
+  account: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20c1.2-3.5 3.8-5 7-5s5.8 1.5 7 5" />
+    </>
+  ),
+};
+
+const TAB_LABELS: Record<Tab, string> = { notes: 'Notes', record: 'Record', berea: 'Berea', groups: 'Groups', account: 'Account' };
+
+/** The app's own top bar, as it looks on a phone (shown only on small screens). */
+function PhoneTop({ right }: { right?: React.ReactNode }) {
+  return (
+    <div className="lp-phone-top">
+      <span className="lp-phone-brand">GospelPad</span>
+      {right ?? <span className="lp-phone-new">New note</span>}
+    </div>
+  );
+}
+
+/** The app's bottom tabs on a phone, with the scene's tab lit (shown only on small screens). */
+function PhoneNav({ active }: { active: Tab }) {
+  return (
+    <div className="lp-phone-nav">
+      {(Object.keys(TAB_LABELS) as Tab[]).map((tab) => (
+        <span className={tab === active ? 'is-on' : undefined} key={tab}>
+          <svg fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24" width="18">
+            {TAB_ICONS[tab]}
+          </svg>
+          {TAB_LABELS[tab]}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -47,6 +103,7 @@ export function HeroScene() {
           <span className="lp-dots"><i /><i /><i /></span>
           <span className="lp-rec"><span /> Recording · Sunday sermon</span>
         </div>
+        <PhoneTop right={<span className="lp-rec"><span /> Recording</span>} />
 
         <div className="lp-note">
           <span className="lp-eyebrow is-red">Sunday · Grace Fellowship</span>
@@ -90,6 +147,7 @@ export function HeroScene() {
             <span className="lp-verse-ref">Philippians 4:7 · WEB</span>
           </div>
         </div>
+        <PhoneNav active="record" />
       </div>
     </figure>
   );
@@ -100,6 +158,7 @@ export function RecordScene() {
   return (
     <figure className="lp-window" role="img" aria-label="The Record screen: a timestamped live transcript, a list of verses detected with an Insert button, and the recording controls">
       <div aria-hidden="true" className="lp-record">
+        <PhoneTop right={<span className="lp-rec"><span /> Recording</span>} />
         <div className="lp-record-main">
           <p className="lp-line is-old"><span className="lp-time">18:02</span>Do not be anxious about anything…</p>
           <p className="lp-line is-mid"><span className="lp-time">21:47</span>He says, present your requests to God, with thanksgiving.</p>
@@ -124,6 +183,7 @@ export function RecordScene() {
           <span className="lp-pause">Pause</span>
           <span className="lp-stop"><span /></span>
         </div>
+        <PhoneNav active="record" />
       </div>
     </figure>
   );
@@ -134,6 +194,7 @@ export function ScriptureScene() {
   return (
     <figure className="lp-window" role="img" aria-label="A note with a verse bar listing Psalm 23:1-2, John 10:11 and Ezekiel 34:12, a WEB or KJV switch, and Psalm 23 inserted into the note with its line breaks">
       <div aria-hidden="true">
+        <PhoneTop />
         <div className="lp-versebar">
           <span className="lp-toggle"><b>WEB</b><span>KJV</span></span>
           <span className="lp-search">Search scripture</span>
@@ -157,6 +218,7 @@ export function ScriptureScene() {
           </div>
           <p className="lp-body">Jesus picks this up in <u>John 10:11</u>: the good shepherd lays down his life.</p>
         </div>
+        <PhoneNav active="notes" />
       </div>
     </figure>
   );
@@ -167,6 +229,7 @@ export function BereaScene() {
   return (
     <figure className="lp-window" role="img" aria-label="Berea guided study on Philippians 4:6-7, open on the Observe step with a question and a written answer, and Interpret and Apply steps to follow">
       <div aria-hidden="true" className="lp-berea">
+        <PhoneTop />
         <div className="lp-berea-head">
           <span className="lp-eyebrow is-blue">Berea study</span>
           <span className="lp-note-title is-small">Philippians 4:6-7</span>
@@ -184,6 +247,7 @@ export function BereaScene() {
           <span className="lp-q">Repeated words</span>
           <span className="lp-tags"><span>peace</span><span>prayer</span><span>hearts</span></span>
         </div>
+        <PhoneNav active="berea" />
       </div>
     </figure>
   );
@@ -194,6 +258,7 @@ export function GroupsScene() {
   return (
     <figure className="lp-window lp-groups" role="img" aria-label="A small group's feed with a shared sermon note and a prayer request, and the same note shared in a chat as a preview card">
       <div aria-hidden="true">
+        <PhoneTop />
         <div className="lp-group-head">
           <span className="lp-avatar">W</span>
           <span><strong>Wednesday Night Study</strong><small>Group feed</small></span>
@@ -217,6 +282,7 @@ export function GroupsScene() {
           </div>
           <span>Here are my notes from this morning.</span>
         </div>
+        <PhoneNav active="groups" />
       </div>
     </figure>
   );

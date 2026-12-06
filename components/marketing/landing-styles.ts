@@ -341,6 +341,9 @@ export const LANDING_STYLES = `
 .lp-card strong { font-family: var(--font-serif); font-weight: 500; font-size: 20px; }
 .lp-card small { color: #6c655b; }
 
+/* Phone chrome: hidden on computers, shown inside a phone frame on phones. */
+.lp-phone-top, .lp-phone-nav { display: none; }
+
 @keyframes lp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes lp-pop { 0% { transform: scale(0.8); opacity: 0; } 70% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes lp-blink { 50% { opacity: 0.25; } }
@@ -381,6 +384,57 @@ export const LANDING_STYLES = `
   .lp-groups { padding-bottom: 0; }
   .lp-bubble { position: relative; right: auto; bottom: auto; width: auto; margin: 0 14px 16px auto; max-width: 85%; }
   .gp-landing-index { margin-top: 0; }
+}
+
+@media (max-width: 640px) {
+  .lp-window {
+    width: min(100%, 340px);
+    margin: 0 auto;
+    border: 9px solid #2b2823;
+    border-radius: 46px;
+    box-shadow: 0 30px 60px -30px rgba(43, 40, 35, 0.45);
+    font-size: 13px;
+  }
+  .lp-window-bar { display: none; }
+  .lp-phone-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 20px 16px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .lp-phone-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+  .lp-phone-new { padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 11px; font-weight: 600; }
+  .lp-phone-top .lp-rec { font-size: 10px; }
+  .lp-phone-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px 6px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .lp-phone-nav span { display: grid; justify-items: center; gap: 2px; padding: 5px 0; border-radius: 10px; color: var(--muted); font-size: 9.5px; font-weight: 600; }
+  .lp-phone-nav span.is-on { background: var(--accent-soft); color: var(--accent-strong); }
+  /* Scenes with their own padding: let the phone bars run edge to edge. */
+  .lp-berea > .lp-phone-top { margin: -18px -18px 0; }
+  .lp-berea > .lp-phone-nav { margin: 0 -18px -18px; }
+  .lp-note { padding: 16px; gap: 12px; }
+  .lp-note-title { font-size: 23px; }
+  .lp-line, .lp-body, .lp-verse-text, .lp-a { font-size: 14.5px; }
+  .lp-versebar { padding: 12px 14px; }
+  .lp-record-main { margin: 12px 14px 0; }
+  .lp-record-bar { margin: 6px 10px 12px; padding: 10px 10px 10px 14px; gap: 10px; }
+  .lp-clock { font-size: 15px; }
+  .lp-stop { width: 38px; height: 38px; }
+  .lp-feed { padding: 14px; }
+  .lp-group-head { padding: 14px 16px; }
+  .lp-bubble { margin: 0 12px 14px auto; }
+  .lp-record-main { border-top: 0; padding-top: 8px; }
+  .lp-steps { gap: 5px; flex-wrap: nowrap; }
+  .lp-steps span { padding: 5px 9px 5px 5px; gap: 5px; font-size: 11.5px; }
+  .lp-steps b { width: 18px; height: 18px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
